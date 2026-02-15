@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>HMSH Mortuary App</title>
+</head>
+<body>
+  <header>
+    <h1>HMSH Mortuary Management</h1>
+    <span id="syncBadge">Offline-ready</span>
+  </header>
+
+  <main>
+    <section class="card-grid">
+      <button class="card" data-flow="intake">New Intake</button>
+      <button class="card" data-flow="storage">Move/Storage</button>
+      <button class="card" data-flow="release">Release/Discharge</button>
+      <button class="card" data-flow="billing">Billing/Receipts</button>
+      <button class="card" data-flow="reports">Reports</button>
+      <button class="card" data-flow="audit">Audit Logs</button>
+    </section>
+
+    <section id="flowPanel" class="panel">
+      <h2>Workflow Guide</h2>
+      <p>Select a module to view required compliance steps.</p>
+    </section>
+  </main>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

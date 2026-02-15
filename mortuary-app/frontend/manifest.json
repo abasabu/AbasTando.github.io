@@ -1,0 +1,9 @@
+{
+  "name": "HMSH Mortuary Management",
+  "short_name": "HMSH Mortuary",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0f4c81",
+  "icons": []
+}
