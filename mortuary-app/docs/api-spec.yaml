@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: HMSH Mortuary Management API
+  version: 0.1.0
+  description: Secure API for intake, tracking, release, billing, reporting, administration, and audits.
+servers:
+  - url: https://mortuary.hmsh.local/api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CaseCreate:
+      type: object
+      required: [gender, admittedAt]
+      properties:
+        gender:
+          type: string
+          enum: [MALE, FEMALE, UNKNOWN, OTHER]
+        decedentName:
+          type: string
+        dateOfDeath:
+          type: string
+          format: date
+        admittedAt:
+          type: string
+          format: date-time
+        nextOfKinName:
+          type: string
+    Case:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        mortuaryCaseId: { type: string, pattern: '^HMSH/[0-9]{6}/[0-9]{4}$' }
+        tagId: { type: string, pattern: '^(MALE|FEMALE|UNKNOWN|OTHER)/[0-9]{4}$' }
+        status: { type: string }
+    ChainEventCreate:
+      type: object
+      required: [eventType, reason, performedBy]
+      properties:
+        eventType: { type: string }
+        fromLocationId: { type: string, format: uuid }
+        toLocationId: { type: string, format: uuid }
+        reason: { type: string, minLength: 3 }
+        performedBy: { type: string, format: uuid }
+        approvedBy: { type: string, format: uuid }
+        performerSignatureHash: { type: string }
+        approverSignatureHash: { type: string }
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Auth token and role claims
+  /cases:
+    post:
+      summary: Create intake record
+      x-permission: cases.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseCreate'
+      responses:
+        '201':
+          description: Case created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+    get:
+      summary: List cases with filters
+      x-permission: cases.read
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /cases/{caseId}:
+    get:
+      summary: Case detail
+      x-permission: cases.read
+      parameters:
+        - in: path
+          name: caseId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+    patch:
+      summary: Update case
+      x-permission: cases.update
+      responses:
+        '200': { description: Updated }
+  /cases/{caseId}/chain-events:
+    post:
+      summary: Record transfer/chain-of-custody event
+      x-permission: custody.create
+      parameters:
+        - in: path
+          name: caseId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChainEventCreate'
+      responses:
+        '201': { description: Created }
+  /cases/{caseId}/release:
+    post:
+      summary: Release/discharge a case
+      x-permission: release.execute
+      responses:
+        '201': { description: Released }
+  /invoices:
+    post:
+      summary: Create invoice
+      x-permission: billing.create
+      responses:
+        '201': { description: Created }
+  /payments:
+    post:
+      summary: Record payment and generate receipt
+      x-permission: billing.payment.record
+      responses:
+        '201': { description: Payment recorded }
+  /reports/occupancy:
+    get:
+      summary: Occupancy dashboard stats
+      x-permission: reports.read
+      responses:
+        '200': { description: OK }
+  /admin/users:
+    post:
+      summary: Create user
+      x-permission: users.manage
+      responses:
+        '201': { description: User created }
+  /admin/roles/{roleId}/permissions:
+    put:
+      summary: Update role permissions
+      x-permission: roles.manage
+      responses:
+        '200': { description: Permissions updated }
+  /audit-logs:
+    get:
+      summary: Query audit logs
+      x-permission: audits.read
+      parameters:
+        - in: query
+          name: entity
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
