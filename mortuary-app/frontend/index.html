@@ -6,27 +6,203 @@
   <meta name="theme-color" content="#0f4c81" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
-  <title>HMSH Mortuary App</title>
+  <title>HMSH Mortuary Client Desk</title>
 </head>
 <body>
   <header>
-    <h1>HMSH Mortuary Management</h1>
-    <span id="syncBadge">Offline-ready</span>
+    <div>
+      <h1>HMSH Mortuary Client Desk</h1>
+      <p class="subtitle">Admission, discharge, finance, reporting, and administrative controls.</p>
+    </div>
+    <div class="header-right">
+      <span id="syncBadge">Offline-ready</span>
+      <div id="currentUser" class="pill"></div>
+    </div>
   </header>
 
   <main>
-    <section class="card-grid">
-      <button class="card" data-flow="intake">New Intake</button>
-      <button class="card" data-flow="storage">Move/Storage</button>
-      <button class="card" data-flow="release">Release/Discharge</button>
-      <button class="card" data-flow="billing">Billing/Receipts</button>
-      <button class="card" data-flow="reports">Reports</button>
-      <button class="card" data-flow="audit">Audit Logs</button>
+    <section class="auth card-shell">
+      <h2>Administrator Login</h2>
+      <form id="loginForm" class="form-grid">
+        <label>
+          Username
+          <input type="text" id="loginUsername" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="loginPassword" required />
+        </label>
+        <button type="submit">Login</button>
+      </form>
+      <p id="loginMessage" class="hint"></p>
     </section>
 
-    <section id="flowPanel" class="panel">
-      <h2>Workflow Guide</h2>
-      <p>Select a module to view required compliance steps.</p>
+    <section id="appContainer" class="hidden">
+      <nav class="tabs" id="tabs"></nav>
+
+      <section id="admissionTab" class="tab-panel card-shell">
+        <h2>Admission Interface</h2>
+        <form id="admissionForm" class="form-grid split">
+          <label>
+            Deceased Name
+            <input type="text" id="deceasedName" required />
+          </label>
+          <label>
+            Date of Birth
+            <input type="date" id="dob" />
+          </label>
+          <label>
+            Date of Death
+            <input type="date" id="dod" required />
+          </label>
+          <label>
+            Hospital Ward
+            <input type="text" id="ward" required />
+          </label>
+          <label>
+            Contact Person
+            <input type="text" id="contactPerson" required />
+          </label>
+          <label>
+            Tag Prefix
+            <input type="text" id="tagPrefix" value="MOR" maxlength="6" required />
+          </label>
+          <label>
+            Tag Number (auto generated)
+            <input type="text" id="generatedTag" readonly />
+          </label>
+          <label>
+            Admission Notes
+            <textarea id="admissionNotes" rows="3"></textarea>
+          </label>
+          <button type="submit">Save Admission</button>
+        </form>
+        <div id="admissionList" class="table-wrap"></div>
+      </section>
+
+      <section id="dischargeTab" class="tab-panel card-shell hidden">
+        <h2>Discharge Interface</h2>
+        <form id="dischargeForm" class="form-grid split">
+          <label>
+            Tag Number
+            <input type="text" id="dischargeTag" required />
+          </label>
+          <label>
+            Release Date
+            <input type="date" id="releaseDate" required />
+          </label>
+          <label>
+            Released To
+            <input type="text" id="releasedTo" required />
+          </label>
+          <label>
+            ID/Document Reference
+            <input type="text" id="releaseRef" required />
+          </label>
+          <label>
+            Discharge Notes
+            <textarea id="dischargeNotes" rows="3"></textarea>
+          </label>
+          <button type="submit">Complete Discharge</button>
+        </form>
+        <div id="dischargeList" class="table-wrap"></div>
+      </section>
+
+      <section id="financialTab" class="tab-panel card-shell hidden">
+        <h2>Financial Management</h2>
+        <form id="financialForm" class="form-grid split">
+          <label>
+            Tag Number
+            <input type="text" id="financeTag" required />
+          </label>
+          <label>
+            Admission Fee
+            <input type="number" id="admissionFee" value="0" min="0" required />
+          </label>
+          <label>
+            Storage Fee
+            <input type="number" id="storageFee" value="0" min="0" required />
+          </label>
+          <label>
+            Discharge Fee
+            <input type="number" id="dischargeFee" value="0" min="0" required />
+          </label>
+          <label>
+            Amount Paid
+            <input type="number" id="amountPaid" value="0" min="0" required />
+          </label>
+          <label>
+            Payment Method
+            <select id="paymentMethod">
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+              <option>Mobile Money</option>
+            </select>
+          </label>
+          <button type="submit">Record Payment</button>
+        </form>
+        <div id="financialList" class="table-wrap"></div>
+      </section>
+
+      <section id="reportsTab" class="tab-panel card-shell hidden">
+        <h2>Reports</h2>
+        <div id="reportCards" class="report-grid"></div>
+      </section>
+
+      <section id="adminTab" class="tab-panel card-shell hidden">
+        <h2>Access Control & Inventory</h2>
+        <div class="dual">
+          <div>
+            <h3>Add New User</h3>
+            <form id="userForm" class="form-grid">
+              <label>
+                Full Name
+                <input type="text" id="newUserName" required />
+              </label>
+              <label>
+                Role
+                <select id="newUserRole" required>
+                  <option>Administrator</option>
+                  <option>Admissions Clerk</option>
+                  <option>Finance Officer</option>
+                  <option>Pathology Liaison</option>
+                </select>
+              </label>
+              <label>
+                Username
+                <input type="text" id="newUsername" required />
+              </label>
+              <button type="submit">Add User</button>
+            </form>
+            <div id="userList" class="table-wrap"></div>
+          </div>
+
+          <div>
+            <h3>Inventory Control</h3>
+            <form id="inventoryForm" class="form-grid">
+              <label>
+                Item Name
+                <input type="text" id="inventoryName" required />
+              </label>
+              <label>
+                Category
+                <input type="text" id="inventoryCategory" required />
+              </label>
+              <label>
+                Quantity
+                <input type="number" id="inventoryQuantity" min="0" required />
+              </label>
+              <label>
+                Reorder Level
+                <input type="number" id="inventoryReorder" min="0" required />
+              </label>
+              <button type="submit">Save Item</button>
+            </form>
+            <div id="inventoryList" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
